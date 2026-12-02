@@ -1,48 +1,50 @@
 # Telegram Auto Publisher
 
-একটি সম্পূর্ণ স্বয়ংক্রিয় এবং সার্ভারলেস টেলিগ্রাম চ্যানেল অটো পাবলিশার। এটি **Python** এবং **GitHub Actions** ব্যবহার করে নির্দিষ্ট সময়সূচী (Schedule) অনুযায়ী টেলিগ্রাম চ্যানেলে টেক্সট, ছবি ও ভিডিও পোস্ট করে। কোনো সার্ভার বা পেইড হোস্টিং ছাড়াই এটি পরিচালিত হয়।
+A fully automated, serverless Telegram channel auto-publisher. It uses **Python** and **GitHub Actions** to publish scheduled text, photo, and video posts to Telegram channels without needing any dedicated server or paid hosting.
 
 ---
 
-## 📁 Project Directory
+## 📁 Project Structure
 
 ```yaml
-
 ├── .github/
 │   └── workflows/
-│       └── publisher.yml      # GitHub Actions শিডিউল ও অটোমেশন
+│       └── publisher.yml      # GitHub Actions schedule and automation
 ├── data/
-│   ├── messages.json          # শিডিউল করা মেসেজ তালিকা
-│   └── state.json             # ডুপ্লিকেট পোস্টিং রোধের স্টেট ট্র্যাকিং
+│   ├── messages.json          # Scheduled messages configuration
+│   └── state.json             # Execution state tracking to prevent duplicates
 ├── src/
-│   ├── __init__.py            # প্যাকেজ এক্সপোর্ট
-│   ├── config.py              # এনভায়রনমেন্ট কনফিগারেশন
-│   ├── logger.py              # সিক্রেট মাস্কিং সুবিধাসহ লগার
-│   ├── message_manager.py     # মেসেজ ভ্যালিডেশন ও ফিল্টারিং
-│   └── publisher.py           # Telegram API সংযোগ ও পাবলিশার
-├── main.py                    # প্রধান এক্সিকিউশন ফাইল
-├── requirements.txt           # প্রয়োজনীয় ডিপেন্ডেন্সিস
-├── .gitignore                 # সেনসিটিভ ফাইল সুরক্ষা
-└── README.md                  # প্রজেক্ট পরিচিতি ও গাইড
+│   ├── __init__.py            # Package exports
+│   ├── config.py              # Environment configuration
+│   ├── logger.py              # Logger with secret redaction
+│   ├── message_manager.py     # Message validation and scheduling logic
+│   └── publisher.py           # Telegram API client and publisher
+├── main.py                    # Main CLI entrypoint
+├── requirements.txt           # Python dependencies
+├── .gitignore                 # Git ignore rules for sensitive files
+└── README.md                  # Project documentation
 ```
 
 ---
 
 ## ⚙️ Configuration
 
-### ১. GitHub Secrets সেটআপ
-GitHub রিপোজিটরির **Settings** > **Secrets and variables** > **Actions**-এ গিয়ে নিচের দুটি সিক্রেট যোগ করুন:
+### 1. GitHub Secrets Setup
+Go to your GitHub repository **Settings** > **Secrets and variables** > **Actions** and add the following secrets:
 
-| Secret Name | বিবরণ | উদাহরণ |
+| Secret Name | Description | Example |
 | :--- | :--- | :--- |
-| `BOT_TOKEN` | @BotFather থেকে পাওয়া এপিআই টোকেন | `9009205433:AAHZ...` |
-| `CHANNEL_ID` | টেলিগ্রাম চ্যানেল আইডি (একাধিক চ্যানেলের ক্ষেত্রে কমা `,` দিয়ে লিখুন) | `-1004470391693,-1004382451262` |
+| `BOT_TOKEN` | Telegram Bot API token from @BotFather | `1234567890:ABCdefGHIjklMNO...` |
+| `CHANNEL_ID` | Target Telegram channel ID (comma-separated for multiple channels) | `-1001234567890,-1009876543210` |
+
+### 2. Local Development (`.env`)
+For local runs, create a `.env` file in the project root:
 
 ---
 
 ## 📝 Message Configuration (`data/messages.json`)
 
-মেসেজ যোগ বা পরিবর্তন করতে `data/messages.json` ফাইলে এন্ট্রি দিন:
+Add or update scheduled posts in `data/messages.json`:
 
 ```json
 {
@@ -51,37 +53,71 @@ GitHub রিপোজিটরির **Settings** > **Secrets and variables** >
       "id": "msg_001",
       "time": "08:00",
       "type": "photo",
-      "text": "🌅 <b>শুভ সকাল!</b>",
+      "text": "🌅 <b>Good Morning!</b>",
       "image_url": "https://picsum.photos/1200/800",
-      "enabled": true
+      "enabled": true,
+      "buttons": [
+        {
+          "text": "🔗 Visit Link",
+          "url": "https://example.com"
+        }
+      ]
     },
     {
       "id": "msg_002",
       "time": "14:00",
       "type": "text",
-      "text": "💡 <b>দুপুরের আপডেট!</b>",
+      "text": "💡 <b>Afternoon Update!</b>",
       "enabled": true
     }
   ]
 }
 ```
 
-- `time`: বাংলাদেশ সময় (২৪ ঘণ্টার ফরম্যাট `HH:MM`)।
-- `type`: `text`, `photo` অথবা `video`।
-- `enabled`: `true` দিলে পোস্ট হবে, `false` দিলে স্কিপ করবে।
+- `time`: Local time in 24-hour `HH:MM` format (configured via `TIMEZONE`, default `Asia/Dhaka`).
+- `type`: `text`, `photo`, or `video`.
+- `enabled`: Set to `true` to publish, or `false` to skip.
+- `buttons`: Optional list of inline URL buttons.
+
+---
+
+## 🚀 Usage
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run commands:
+
+```bash
+# Verify bot credentials and channel permissions
+python main.py --verify
+
+# Simulate execution without sending messages
+python main.py --dry-run
+
+# Run scheduled publisher
+python main.py
+
+# Force publish a specific message ID
+python main.py --force-id msg_001
+
+# Force publish all enabled messages for today
+python main.py --force-all
+```
 
 ---
 
 ## ⏰ Schedule Configuration (`.github/workflows/publisher.yml`)
 
-GitHub Actions ক্রন **UTC** সময় ব্যবহার করে (বাংলাদেশ সময় - ৬ ঘণ্টা):
+GitHub Actions cron schedules run in **UTC** (Bangladesh Standard Time is UTC+6):
 
 ```yaml
 on:
   schedule:
-    - cron: '0 2 * * *'   # সকাল ০৮:০০ BST
-    - cron: '0 8 * * *'   # দুপুর ১৪:০০ BST
-    - cron: '0 16 * * *'  # রাত ২২:০০ BST
+    - cron: '5 4 * * *'    # 10:05 BST
+    - cron: '30 10 * * *'  # 16:30 BST
+    - cron: '5 13 * * *'   # 19:05 BST
 ```
-
----

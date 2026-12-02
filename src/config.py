@@ -30,7 +30,7 @@ def parse_channel_ids(raw_value: str | None) -> list[str]:
 
 class Config:
     BOT_TOKEN: str = os.getenv("BOT_TOKEN", "").strip()
-    _raw_channels: str = (os.getenv("CHANNEL_IDS") or os.getenv("CHANNEL_ID") or "-1004470391693,-1004382451262").strip()
+    _raw_channels: str = (os.getenv("CHANNEL_IDS") or os.getenv("CHANNEL_ID") or "").strip()
     CHANNEL_IDS: list[str] = parse_channel_ids(_raw_channels)
     CHANNEL_ID: str = ",".join(CHANNEL_IDS)
     TIMEZONE: str = os.getenv("TIMEZONE", "Asia/Dhaka").strip()
